@@ -120,13 +120,33 @@ footer .wrap{padding-block:24px}
  .scenes,form{grid-template-columns:1fr}
  .row,.tl{grid-template-columns:1fr;gap:2px}
 }
+.seats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.seat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 20px;display:grid;gap:12px;align-content:start}
+.seat .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.seat .st{font-weight:700;font-size:14px;border-radius:99px;padding:3px 14px;background:var(--soft);color:var(--accent)}
+.seat.full-up .st{background:var(--warm);color:var(--surface)}
+.seat .num{font:700 40px/1.1 var(--num);font-variant-numeric:tabular-nums}
+.seat .num small{font-size:18px;color:var(--muted);font-weight:500}
+.mats{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px}
+.mats i{height:30px;border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+.mats i.on{background:var(--accent);border-color:var(--accent)}
+.full-up .mats i.on{background:var(--warm);border-color:var(--warm)}
+.mats i.ap{background:var(--soft);border-color:var(--accent)}
+.full-up .mats i.ap{background:transparent;border-color:var(--warm)}
+.kinds{display:grid;gap:6px}
+.kinds div{display:flex;align-items:center;gap:10px}
+.kinds b{margin-left:auto;font-family:var(--num);font-variant-numeric:tabular-nums}
+.kinds .mats{display:block;flex:none}
+.kinds .mats i{display:block;width:16px;height:16px}
+@media(max-width:640px){.seats{grid-template-columns:1fr}}
+@media(max-width:640px){nav{gap:2px}nav a{padding:6px 7px;font-size:13.5px;letter-spacing:-.02em}}
 </style>
 
 </head>
 <body>
 <header><div class="wrap">
 <a class="brand" href="#lesson">한연재 매트 필라테스</a>
-<nav aria-label="메뉴"><a href="#lesson">레슨 소개</a><a href="#gallery">수업 사진</a><a href="#coach">대표 강사</a><a href="#apply">신청·문의</a></nav>
+<nav aria-label="메뉴"><a href="#lesson">레슨 소개</a><a href="#status">접수 현황</a><a href="#gallery">수업 사진</a><a href="#coach">대표 강사</a><a href="#apply">신청·문의</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -220,6 +240,18 @@ footer .wrap{padding-block:24px}
  </section>
 </div>
 
+<div data-page="status" hidden>
+ <div class="hero" style="grid-template-columns:1fr;padding-bottom:28px">
+  <div class="copy">
+   <span class="eyebrow">접수 현황</span>
+   <h1>1월 수업 접수 현황</h1>
+  </div>
+ </div>
+ <div class="seats" data-seats></div>
+ <p class="note" data-asof></p>
+ <div class="channels" style="margin-top:24px"><a class="btn" href="#apply">수강 신청하기</a></div>
+</div>
+
 <div data-page="gallery" hidden>
  <div class="hero" style="grid-template-columns:1fr">
   <div class="copy">
@@ -277,6 +309,8 @@ footer .wrap{padding-block:24px}
  <section>
   <h2>경력사항</h2>
   <div class="timeline">
+   <div class="tl"><span class="y"></span><div><strong>광주 신세계백화점 사원 대상 출강</strong></div></div>
+   <div class="tl"><span class="y"></span><div><strong>충장중학교 교직원 대상 출강</strong></div></div>
    <div class="tl"><span class="y">2026.06 – 07</span><div><strong>전남과학대 평생교육원 필라테스 지도자 과정 1기</strong><span class="d">매트 지도</span></div></div>
    <div class="tl"><span class="y">2026.05 – 12</span><div><strong>전남과학대 산학협력단</strong><span class="d">필라테스 레슨 지도</span></div></div>
    <div class="tl"><span class="y">2023 –</span><div><strong>EPS 광주지부 지부장</strong></div></div>
@@ -353,6 +387,19 @@ const CONTACT={naver:'',kakao:'',phone:''};
   if(CONTACT.phone){const p=document.createElement('p');p.textContent='전화·문자 '+CONTACT.phone;box.appendChild(p);n++}
   $('#nochannel').hidden=n>0;
 })();
+// 접수 현황. done은 회원 등록 완료, applied는 신청 완료(결제대기) 인원입니다. 숫자와 날짜만 바꾸면 됩니다. 이름과 연락처는 넣지 마세요.
+const SEATS_DATE='12월 29일';
+const SEATS=[
+  {name:'오전반',time:'월·금 오전 10시',done:3,applied:2,max:15},
+  {name:'저녁반',time:'월·금 저녁 8시',done:9,applied:9,max:15}
+];
+document.querySelectorAll('[data-seats]').forEach(box=>{
+  box.innerHTML=SEATS.map(s=>{
+    const count=s.done+s.applied,left=Math.max(0,s.max-s.done),hot=count>=s.max;
+    return `<div class="seat${hot?' full-up':''}"><div class="top"><div><h3>${s.name}</h3><span class="muted">${s.time}</span></div><span class="st">${!left?'정원 마감':hot?'마감 임박':'접수 중'}</span></div><div class="num">${s.done}<small> / ${s.max}명 등록</small></div><div class="mats" aria-hidden="true">${Array.from({length:s.max},(_,i)=>`<i${i<s.done?' class="on"':''}></i>`).join('')}</div><div class="kinds"><div><span class="mats" aria-hidden="true"><i class="on"></i></span>회원 등록 완료<b>${s.done}명</b></div><div><span class="mats" aria-hidden="true"><i class="ap"></i></span>신청 완료 (결제대기)<b>${s.applied}명</b></div></div><div class="mats" aria-hidden="true">${'<i class="ap"></i>'.repeat(s.applied)}</div><strong>${!left?'정원이 모두 찼습니다.':hot?`남은 ${left}자리에 ${s.applied}명이 결제대기 중입니다. 신청을 서둘러 주세요.`:`${left}자리 남았고, ${s.applied}명이 결제대기 중입니다.`}</strong></div>`;
+  }).join('');
+});
+document.querySelectorAll('[data-asof]').forEach(e=>e.textContent=SEATS_DATE+' 기준이며, 반별 정원은 15명입니다.');
 document.querySelectorAll('.hash').forEach(b=>b.addEventListener('click',()=>{
   const t=b.dataset.tag,l=b.textContent;
   document.querySelectorAll('.hash').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -360,7 +407,7 @@ document.querySelectorAll('.hash').forEach(b=>b.addEventListener('click',()=>{
   $('#ig').href='https://www.instagram.com/explore/tags/'+t+'/';$('#ig').textContent='Instagram에서 '+l+' 영상 보기';
 }));
 function route(){
-  const h=location.hash.slice(1),page=['gallery','coach','apply'].includes(h)?h:'lesson';
+  const h=location.hash.slice(1),page=['status','gallery','coach','apply'].includes(h)?h:'lesson';
   document.querySelectorAll('[data-page]').forEach(e=>e.hidden=e.dataset.page!==page);
   document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   scrollTo(0,0);
